@@ -25,7 +25,6 @@ var enAPICatalog = map[string]string{
 	"auth.tokenReadOnly":        "The API token is read-only: actions are not allowed",
 	"auth.tokenFlyScoped":       "The Traffic Fly map is shared by all hosts — only a token without a host limit can use it",
 	"mcp.tokenOnly":             "The hub MCP works with an API token only (the “API tokens” section), not with an interface login",
-	"mcp.disabled":              "MCP is off: turn it on in “About” → “Experimental”",
 	"auth.tokenScriptHost":      "line %d: host “%s” is outside the token's limit",
 	"auth.tokenScriptGlobal":    "line %d: “%s” — not allowed for a limited token (by hosts or by permission) (hosts, groups, Traffic Fly, a pipeline by group or not compose)",
 	"auth.tokenScriptAction":    "line %d: the token needs the %s action",

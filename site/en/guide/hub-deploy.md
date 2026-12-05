@@ -21,7 +21,7 @@ the right to "poke" one pipeline's webhook, and what goes where is
 decided by the description on the hub — only the branch, commit and tag
 are taken from the request.
 
-::: warning Experimental feature
+::: warning No rollback
 A deployment changes stacks on hosts — starts, replaces and removes them,
 and removes the old stack when the host or the stack name changes. Run the
 “Dry run” first, try it on test hosts, check the job log. The same banner

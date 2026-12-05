@@ -93,9 +93,6 @@ func TestCustomTokenPermissions(t *testing.T) {
 	expect(do("POST", "/api/hosts/local/services/ssh/restart", "", bearer), 403, "service not allowed")
 
 	// MCP: инструменты — по правам.
-	if rec := do("PUT", "/api/hub/experimental", `{"map":false,"clusters":false,"assistant":false,"mcp":true}`, session); rec.Code != 200 {
-		t.Fatalf("mcp on: %d", rec.Code)
-	}
 	rec = do("POST", "/api/mcp", `{"jsonrpc":"2.0","id":1,"method":"tools/list"}`, bearer)
 	list := rec.Body.String()
 	for _, want := range []string{"pipeline_power", "create_vm", "vm_power", "list_hosts"} {

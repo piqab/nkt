@@ -4,9 +4,10 @@ title: MCP for AI agents
 
 # MCP: the hub as an AI agent's tools
 
-::: tip Turned on in “About”
-MCP works when “MCP for AI agents” is on in “About” → “Experimental
-features” (off by default; when off it answers 403 to any token).
+::: warning The admin token
+An agent with an admin token runs actions right away, without confirmation.
+Give agents you don’t trust with actions a read token or a token limited to
+some hosts.
 :::
 
 The hub is an [MCP](https://modelcontextprotocol.io) (Model Context

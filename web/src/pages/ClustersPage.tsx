@@ -126,7 +126,7 @@ export default function ClustersPage({ me }: { me: Me }) {
           </Button>
         )}
       </div>
-      <Banner kind="warn">{t('clusters.experimental')}</Banner>
+      <Banner kind="warn">{t('clusters.safetyNote')}</Banner>
       {notice && (
         <Banner kind={notice.kind} onClose={() => setNotice(null)}>
           {msg(notice.text)}
@@ -625,7 +625,7 @@ function MultiClusterModal({ onClose, onStarted }: { onClose: () => void; onStar
     <Modal title={t('clusters.newMultiTitle')} onClose={onClose} width={1180}>
       {stage === 'steps' && stepsPreview ? (
         <>
-          <Banner kind="warn">{t('clusters.experimental')}</Banner>
+          <Banner kind="warn">{t('clusters.safetyNote')}</Banner>
           <p className="small muted">{t('clusters.steps.about')}</p>
           <ErrorNote error={msg(error)} />
           <StepsChecklist steps={stepsPreview} sel={stepsSel} onToggle={(id, v) => setStepsSel({ ...stepsSel, [id]: v })} />
@@ -646,7 +646,7 @@ function MultiClusterModal({ onClose, onStarted }: { onClose: () => void; onStar
         </>
       ) : (
         <>
-      <Banner kind="warn">{t('clusters.experimental')}</Banner>
+      <Banner kind="warn">{t('clusters.safetyNote')}</Banner>
       <p className="small muted">{t('clusters.newMultiBody')}</p>
       <ErrorNote error={msg(error)} />
       <ErrorNote error={hosts.error} />
