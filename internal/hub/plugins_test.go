@@ -163,9 +163,6 @@ func TestPluginLifecycle(t *testing.T) {
 
 	// Токены: чтение видит только чтение; «по правам» с plugin.dns — и
 	// действие; MCP — инструменты плагина.
-	if rec := do("PUT", "/api/hub/experimental", `{"map":false,"clusters":false,"assistant":false,"mcp":true}`, session); rec.Code != 200 {
-		t.Fatalf("mcp on: %d", rec.Code)
-	}
 	newToken := func(body string) func(*http.Request) {
 		rec := do("POST", "/api/hub/tokens", body, session)
 		expect(rec, 200, "token "+body)

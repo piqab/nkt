@@ -4,7 +4,7 @@ title: Scripts
 
 # Scripts
 
-::: warning Experimental feature
+::: warning No rollback
 A script does exactly what it says on the hosts, with no undo. “Check” and
 “Dry run” first, try it on test machines, review the job log.
 :::

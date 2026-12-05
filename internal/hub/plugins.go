@@ -934,7 +934,7 @@ func (s *Server) handlePluginAgents(w http.ResponseWriter, r *http.Request) {
 		cmds = []plugin.Command{}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"plugin": p.Name, "title": m.Title, "version": m.Version,
-		"mcp_enabled": s.experimental(ctx).MCP, "tools": tools, "commands": cmds})
+		"mcp_enabled": true, "tools": tools, "commands": cmds})
 }
 
 // pluginToolCall — вызов инструмента плагина через API хаба (те же

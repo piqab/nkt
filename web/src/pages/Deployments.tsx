@@ -340,8 +340,8 @@ export default function Deployments({ me, initialTab }: { me: Me; initialTab?: s
           </Button>
         )}
       </div>
-      {/* Как «Кластеры» и «Сценарии»: выкладка меняет стеки на хостах. */}
-      <Banner kind="warn">{t('deploy.experimental')}</Banner>
+      {/* Like Clusters and Scripts: a deployment changes stacks on hosts. */}
+      <Banner kind="warn">{t('deploy.safetyNote')}</Banner>
       {notice && (
         <Banner kind="info" onClose={() => setNotice(null)}>
           {notice}
