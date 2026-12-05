@@ -4,27 +4,29 @@ import { useTranslation } from 'react-i18next'
 import { api, useApi } from '../api'
 import { Banner, Card, DiffView, Modal, formatRelative } from './ui'
 
-/** Экспериментальные функции хаба: что показывать в интерфейсе. Галочки
- * только прячут — сами функции работают. Правка — окном с диффом и
- * историей; после записи страница перечитывается (меняется меню). */
-interface Experimental {
-  map: boolean
-  clusters: boolean
-  assistant: boolean
-  mcp: boolean
-}
+/** Experimental features of the hub: the flag list for features that
+ * are not yet stable. Every shipped feature is stable today, so KEYS is
+ * empty and the card stays hidden. The mechanism (hub-wide setting,
+ * edit modal with diff and history) is kept for future features: add
+ * the key to KEYS and the about.exp.<key> / about.expDesc.<key> i18n
+ * labels, and the card comes back on its own. After a save the page
+ * reloads (the menu may change). */
+type Experimental = Record<string, boolean>
 interface State {
   value: Experimental
   history: { ts: string; author?: string; value: Experimental }[]
 }
 
-const KEYS: (keyof Experimental)[] = ['map', 'clusters', 'assistant', 'mcp']
+const KEYS: (keyof Experimental)[] = []
 
 export function ExperimentalCard({ admin }: { admin: boolean }) {
   const { t } = useTranslation()
   const st = useApi<State>('/hub/experimental')
   const [edit, setEdit] = useState(false)
   const v = st.data?.value
+  // Nothing experimental right now — the card hides; the mechanism
+  // stays for future flags.
+  if (KEYS.length === 0) return null
   return (
     <Card
       title={t('about.expTitle')}
@@ -77,11 +79,6 @@ function ExperimentalModal({ state, onClose }: { state: State; onClose: () => vo
             <div className="muted" style={{ paddingLeft: '1.5rem' }}>
               {t(`about.expDesc.${k}`)}
             </div>
-            {k === 'mcp' && next.mcp && !state.value.mcp && (
-              <div style={{ paddingLeft: '1.5rem', marginTop: '0.3rem' }}>
-                <Banner kind="warn">{t('about.expMcpWarn')}</Banner>
-              </div>
-            )}
           </div>
         ))}
         {changed && <DiffView text={diff} />}

@@ -8,6 +8,18 @@ commits (that is [CHANGELOG.md](CHANGELOG.md)). The Russian original is
 release body after a `<!-- en -->` marker, and the hub shows the reader
 their language in "About" when a newer version appears. Newest first.
 
+## v1.26.1 — 2026-12-05
+
+- **Release descriptions no longer hit GitHub's limit.** The release body accumulates since the last stable tag and on a long history outgrew the API's 125000-character limit — creating the release failed with 422. The release step now drops the oldest notes sections (in both language blocks) until the body fits a 120000-character budget and appends a link to the full WHATSNEW at that tag; the newest sections and the language marker survive, so the hub keeps showing the reader their language.
+
+## v1.26.0 — 2026-12-05
+
+- **The hosts map, Kubernetes clusters, the assistant and MCP are stable features now.** Available without any toggles in "About": the "Map" switch and the "Clusters" card are always visible, the "Clusters" menu item is there, the assistant is available to admins, and MCP answers by the API token's rights. The "Experimental features" card stays hidden while there is nothing experimental — the mechanism (hub-wide setting, diff/history window, export) is kept for future features. The "Experimental feature" labels are gone from the Scripts, Deployments and Clusters pages and guides; the warnings keep their essence as "no rollback — Check/Dry run first" notes. The admin-token agent warning moved to the MCP guide and the "MCP examples" block of the token settings.
+
+## v1.25.7 — 2026-11-24
+
+- **Renaming a host no longer cuts off its plugins.** The hub retargets the settings of every plugin installed on the renamed host (Technitium DNS or any other) to the new name — previously each plugin call failed with `plugin.hostGone` after a rename until the setting was fixed by hand. The journal shows a `plugin.host_renamed` entry listing the moved plugins. DNS autonames converge on their own: at the next check (every 10 minutes) or immediately via “Check” in the Plugins section; names inside scripts and pipelines are not rewritten. The hub-plugins guide ru+en gained a paragraph in “Where to put plugins”.
+
 ## v1.25.6 — 2026-11-18
 
 - **The forward link from the cluster area no longer confuses interface scopes.** The cluster “Kubernetes” scope is checked before the host scope: a live `hostScope` left over from a previously opened host sent the link to `/f/local/<token>/` — the forward manager of the hub machine, which has no session (“forward not found or closed”), while the session lived on the control plane agent. Now the link from the cluster window is always `/f/{cp host id}/{token}/` (and when the control plane id is not yet known — the previous `/api` path in the sandbox); from a host's Kubernetes — as before.

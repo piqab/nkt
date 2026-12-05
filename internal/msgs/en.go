@@ -454,7 +454,6 @@ var enCatalog = map[string]string{
 	"ai.assistantTooLong":                                 "the conversation is too long — start a new one",
 	"ai.toolsTestSystem":                                  "You are checking tool calling. Call the get_hub_time tool and do nothing else.",
 	"ai.toolsTestUser":                                    "What time is it on the hub? Find out with the tool.",
-	"ai.assistantDisabled":                                "The assistant is off: turn it on in “About” → “Experimental”",
 	"ai.toolsRejected":                                    "the provider rejected the request with tools: %v",
 	"ai.toolsResultRejected":                              "the model called tools, but the provider rejected the request with their results (turn %d): %v",
 	"ai.assistantSummaryFailed":                           "the answer from a snapshot failed: %v (before that — %v)",
@@ -2731,5 +2730,5 @@ var enCatalog = map[string]string{
 	"script.doc.gitClone.key":                             "the host's deploy key over SSH (its public part is in Disks → Files)",
 	"script.doc.rule.multi":                               "“on” accepts several hosts: “on web1 web2 packages install htop” — the step runs on each in turn.",
 	"script.doc.rule.dry":                                 "“Dry run” changes nothing: hosts are asked for plans (what would change), other steps are logged as “would do”.",
-	"script.doc.rule.experimental":                        "Scripts are an experimental feature: there is no undo, every step does exactly what it says on the host. “Check” and “Dry run” first, try it on test machines.",
+	"script.doc.rule.noRollback":                          "There is no undo: every step does exactly what it says on the host. “Check” and “Dry run” first, try it on test machines.",
 }

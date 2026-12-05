@@ -10,30 +10,29 @@ import (
 	"github.com/piqab/nkt/internal/store"
 )
 
-// Экспериментальные функции («О системе»): что показывать в интерфейсе.
-// Галочки «Карта» и «Кластеры» только прячут — сами функции работают:
-// созданные кластеры живут, задания идут, API отвечает. «Ассистент» и
-// «MCP» выключают по-настоящему: их адреса отвечают 403. Настройка общая
-// для хаба, с историей, уходит в экспорт (store.ExportedSettingKeys).
+// Experimental features ("About" card): a hub-wide flag list for
+// features that are not yet stable. Every shipped feature is stable
+// today, so the struct is empty and the card stays hidden; the whole
+// mechanism (KV value + history, admin-only GET/PUT /hub/experimental,
+// audit, export via store.ExportedSettingKeys) is kept for future
+// features. To introduce one: add a bool field here, a label and a
+// description to web i18n (about.exp.<key> / about.expDesc.<key>) and
+// the key to KEYS in ExperimentalCard.tsx — the card with its
+// diff/history modal comes back on its own.
+//
+// A flag may only hide UI (the feature itself keeps working) or also
+// gate its API — the handler then checks s.experimental(ctx).<Field>
+// and answers 403 while the flag is off. That choice belongs to the
+// future feature; the mechanism imposes neither. Old saved values with
+// retired fields are harmless: json.Unmarshal ignores unknown fields.
 
 const (
 	experimentalKey        = "ui.experimental"
 	experimentalHistoryKey = "ui.experimental.history"
 )
 
-// Experimental — что показывать.
-type Experimental struct {
-	// Map — переключатель «Карта» над списком хостов (и перенос с карты).
-	Map bool `json:"map"`
-	// Clusters — карточка «Кластеры» в списке хостов, «Новый кластер» в
-	// строке хоста, пункт меню «Кластеры».
-	Clusters bool `json:"clusters"`
-	// Assistant — раздел «Ассистент» и POST /hub/assistant.
-	Assistant bool `json:"assistant"`
-	// MCP — POST /api/mcp для ИИ-агентов (по токену; администратор — без
-	// подтверждения): выключен — 403.
-	MCP bool `json:"mcp"`
-}
+// Experimental — the current flag list (empty: nothing experimental).
+type Experimental struct{}
 
 type experimentalVersion struct {
 	TS     string       `json:"ts"`
@@ -41,17 +40,11 @@ type experimentalVersion struct {
 	Value  Experimental `json:"value"`
 }
 
-// experimental — настройка; не задана — всё скрыто, кроме кластеров у
-// хаба, где они уже заведены (иначе после обновления пропали бы с экрана).
+// experimental — the saved setting; unset or unreadable — empty list.
 func (s *Server) experimental(ctx context.Context) Experimental {
 	var e Experimental
 	if raw, ok, err := s.db.KVGet(ctx, experimentalKey); err == nil && ok && raw != "" {
-		if json.Unmarshal([]byte(raw), &e) == nil {
-			return e
-		}
-	}
-	if list, err := s.db.ListClusters(ctx); err == nil && len(list) > 0 {
-		e.Clusters = true
+		_ = json.Unmarshal([]byte(raw), &e)
 	}
 	return e
 }
@@ -72,8 +65,10 @@ func (s *Server) handleExperimentalGet(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, s.experimentalState(r.Context()))
 }
 
-// handleExperimentalSet — PUT /hub/experimental {map, clusters, assistant, mcp}
-// (администратор); прежнее значение — в историю.
+// handleExperimentalSet — PUT /hub/experimental (admin); the previous
+// value goes to history. With an empty flag list any body decodes to
+// the same empty value, so the call is a no-op — exactly what an old
+// client toggling retired flags should get.
 func (s *Server) handleExperimentalSet(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	if u, ok := auth.UserFromContext(ctx); !ok || !u.IsAdmin() {
