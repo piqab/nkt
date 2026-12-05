@@ -8,6 +8,10 @@ commits (that is [CHANGELOG.md](CHANGELOG.md)). The Russian original is
 release body after a `<!-- en -->` marker, and the hub shows the reader
 their language in "About" when a newer version appears. Newest first.
 
+## v1.26.1 — 2026-12-05
+
+- **Release descriptions no longer hit GitHub's limit.** The release body accumulates since the last stable tag and on a long history outgrew the API's 125000-character limit — creating the release failed with 422. The release step now drops the oldest notes sections (in both language blocks) until the body fits a 120000-character budget and appends a link to the full WHATSNEW at that tag; the newest sections and the language marker survive, so the hub keeps showing the reader their language.
+
 ## v1.26.0 — 2026-12-05
 
 - **The hosts map, Kubernetes clusters, the assistant and MCP are stable features now.** Available without any toggles in "About": the "Map" switch and the "Clusters" card are always visible, the "Clusters" menu item is there, the assistant is available to admins, and MCP answers by the API token's rights. The "Experimental features" card stays hidden while there is nothing experimental — the mechanism (hub-wide setting, diff/history window, export) is kept for future features. The "Experimental feature" labels are gone from the Scripts, Deployments and Clusters pages and guides; the warnings keep their essence as "no rollback — Check/Dry run first" notes. The admin-token agent warning moved to the MCP guide and the "MCP examples" block of the token settings.
