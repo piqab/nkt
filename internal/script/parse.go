@@ -274,7 +274,13 @@ func parseDecl(line string, sc *Script, values map[string]string) (bool, bool, e
 		if !varNameRe.MatchString(toks[1].val) {
 			return false, false, msgs.Errorf("script.badParam")
 		}
-		if len(toks) < 3 || !toks[2].quoted {
+		// Sequential guards: every index is provably in bounds before it
+		// is touched (CodeQL go/index-out-of-bounds reads compound
+		// short-circuit guards poorly).
+		if len(toks) < 3 {
+			return false, false, msgs.Errorf("script.paramNoPrompt")
+		}
+		if !toks[2].quoted {
 			return false, false, msgs.Errorf("script.paramNoPrompt")
 		}
 		ask := Ask{Key: "param:" + toks[1].val, Prompt: toks[2].val}
@@ -300,37 +306,45 @@ func parseDecl(line string, sc *Script, values map[string]string) (bool, bool, e
 			sc.Unresolved = true
 		}
 		return true, true, nil
-	case toks[0].val == "set" && len(toks) == 3 && toks[2].val == "ask":
-		if !varNameRe.MatchString(toks[1].val) {
-			return false, false, msgs.Errorf("script.badSet")
+	case toks[0].val == "set":
+		// Anything but three tokens is a literal set for the step parser.
+		if len(toks) != 3 {
+			return false, false, nil
 		}
-		sc.Asks = append(sc.Asks, Ask{Key: "var:" + toks[1].val, Prompt: toks[1].val, Secret: true})
-		if v, ok := values["var:"+toks[1].val]; ok {
-			sc.Vars[toks[1].val] = v
-		} else {
-			sc.Vars[toks[1].val] = paramPlaceholder
-			sc.Unresolved = true
+		if toks[2].val == "ask" {
+			if !varNameRe.MatchString(toks[1].val) {
+				return false, false, msgs.Errorf("script.badSet")
+			}
+			sc.Asks = append(sc.Asks, Ask{Key: "var:" + toks[1].val, Prompt: toks[1].val, Secret: true})
+			if v, ok := values["var:"+toks[1].val]; ok {
+				sc.Vars[toks[1].val] = v
+			} else {
+				sc.Vars[toks[1].val] = paramPlaceholder
+				sc.Unresolved = true
+			}
+			return true, true, nil
 		}
-		return true, true, nil
-	case toks[0].val == "set" && len(toks) == 3 && !toks[2].quoted && strings.HasPrefix(toks[2].val, "generate:"):
 		// "set NAME generate:KIND" — the hub creates the value, not the
 		// operator. Quoted and multi-word values stay literals (the old
 		// step branch); an unknown kind is an explicit refusal.
-		if !varNameRe.MatchString(toks[1].val) {
-			return false, false, msgs.Errorf("script.badSet")
+		if !toks[2].quoted && strings.HasPrefix(toks[2].val, "generate:") {
+			if !varNameRe.MatchString(toks[1].val) {
+				return false, false, msgs.Errorf("script.badSet")
+			}
+			kind := strings.TrimPrefix(toks[2].val, "generate:")
+			if _, ok := deploy.EnvGenKinds[kind]; !ok {
+				return false, false, msgs.Errorf("script.setGenKind", toks[1].val, kind)
+			}
+			name := toks[1].val
+			sc.Gens = append(sc.Gens, GenDecl{Name: name, Kind: kind})
+			if v, ok := values["var:"+name]; ok {
+				sc.Vars[name] = v
+			} else {
+				sc.Vars[name] = deploy.GenerateEnvValue(kind)
+			}
+			return true, true, nil
 		}
-		kind := strings.TrimPrefix(toks[2].val, "generate:")
-		if _, ok := deploy.EnvGenKinds[kind]; !ok {
-			return false, false, msgs.Errorf("script.setGenKind", toks[1].val, kind)
-		}
-		name := toks[1].val
-		sc.Gens = append(sc.Gens, GenDecl{Name: name, Kind: kind})
-		if v, ok := values["var:"+name]; ok {
-			sc.Vars[name] = v
-		} else {
-			sc.Vars[name] = deploy.GenerateEnvValue(kind)
-		}
-		return true, true, nil
+		return false, false, nil
 	}
 	return false, false, nil
 }
