@@ -164,6 +164,12 @@ entirely on its hosts. Details — [Hub API](/en/guide/hub-api#what-a-token-can-
   keeps `${NAME}`, and the real value is substituted only into the command
   that goes to the host. The same field is used under a script proposed by
   the assistant or by a finding analysis.
+  The hub can create the secret itself: `set NAME generate:KIND` — kinds
+  like a pipeline env (hex12, hex16, hex32, base64-32, base64-48, password).
+  No question is asked; the created values are shown once in a “Generated
+  secrets” window above the job log — save them right away, they reach
+  neither the script text nor the journal. A resumed job gets the same
+  values. Quoted “generate:…” or a multi-word value is an ordinary literal.
 
 ## Version history
 

@@ -8,6 +8,10 @@ commits (that is [CHANGELOG.md](CHANGELOG.md)). The Russian original is
 release body after a `<!-- en -->` marker, and the hub shows the reader
 their language in "About" when a newer version appears. Newest first.
 
+## v1.27.1 — 2026-12-12
+
+- **Docs for `set … generate:…` completed.** The Scripts guide ru+en and the feature lists (FEATURES and the site features page) describe the new form and the one-time reveal of created secrets; the command reference and the built-in help were updated in 1.27.0.
+
 ## v1.27.0 — 2026-12-12
 
 - **Scripts can create secrets themselves: `set NAME generate:KIND`.** The kinds mirror the pipeline env (hex12/hex16/hex32/base64-32/base64-48/password): the hub generates the value at run time, does not ask for it, never writes it to the journal or the script text, and shows it once in a “Generated secrets” window above the job log (with copy buttons); a resumed job gets the same value. Quoted “generate:…” and multi-word values stay literals as before, unknown kinds refuse with a hint; old scripts are unaffected. The “Script commands” page and the built-in help are updated.
