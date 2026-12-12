@@ -75,21 +75,23 @@ Every command of the hub script language — the same ones “Check”, the “R
 
 ## Commands
 
-### `set NAME value | set NAME ask` {#cmd-set}
+### `set NAME value | set NAME ask | set NAME generate:KIND` {#cmd-set}
 
-A variable: ${NAME} further down is replaced with the value.
+A variable: ${NAME} further down is replaced with the value. The hub can create the value: “generate:KIND”.
 
 | Argument | Required | What it is |
 |---|---|---|
 | `NAME` | ✓ | name — Latin letters, digits, underscore |
 | `value` | ✓ | everything up to the end of the line |
 | `ask` |  | “set NAME ask” — the value is asked at run time and never written to the text or the log (passwords, tokens) |
+| `generate:KIND` |  | “generate:hex12\|hex16\|hex32\|base64-32\|base64-48\|password” — the hub creates a random value itself (like a pipeline env): not asked, never logged, shown once in the run window; a resumed job gets the same value. Quoted — an ordinary literal. |
 
 Example:
 
 ```
 set IMAGE ubuntu-24.04
 set DB_PASS ask
+set RUNNER_TOKEN generate:hex32
 on web1 vm create app1 image ${IMAGE}
 ```
 

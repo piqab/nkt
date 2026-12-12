@@ -2519,6 +2519,8 @@
     "checkOk": "Script parsed: {{count}} steps",
     "line": "line {{line}}:",
     "willAsk": "At run time you will be asked: {{items}}.",
+    "genTitle": "Generated secrets",
+    "genHint": "The hub created these values itself (“set … generate:…”). They are shown once: save them now — they are not written into the script text or the journal; the job and its resume use the same values.",
     "colHost": "Host",
     "colStep": "Step",
     "runTitle": "Run script",

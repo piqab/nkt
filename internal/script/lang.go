@@ -93,14 +93,15 @@ type CommandDoc struct {
 // справка: от «завести» к «сделать на хосте».
 var Commands = []CommandDoc{
 	{
-		Kind: KindSet, Syntax: "set ИМЯ значение | set ИМЯ ask",
+		Kind: KindSet, Syntax: "set ИМЯ значение | set ИМЯ ask | set ИМЯ generate:ВИД",
 		Summary: "script.doc.set",
 		Args: []ArgDoc{
 			{Name: "ИМЯ", Required: true, Desc: "script.doc.set.name"},
 			{Name: "значение", Required: true, Desc: "script.doc.set.value"},
 			{Name: "ask", Desc: "script.doc.set.ask"},
+			{Name: "generate:ВИД", Desc: "script.doc.set.gen"},
 		},
-		Example: "set IMAGE ubuntu-24.04\nset DB_PASS ask\non web1 vm create app1 image ${IMAGE}",
+		Example: "set IMAGE ubuntu-24.04\nset DB_PASS ask\nset RUNNER_TOKEN generate:hex32\non web1 vm create app1 image ${IMAGE}",
 	},
 	{
 		Kind: KindParam, Syntax: "param ИМЯ \"подсказка\" [secret|host]",

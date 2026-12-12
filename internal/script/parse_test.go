@@ -189,6 +189,46 @@ func TestCheckPlaceholderNames(t *testing.T) {
 	}
 }
 
+// "set NAME generate:KIND": the hub creates the value and does not ask;
+// quoted and multi-word values stay literals, unknown kinds refuse, and
+// a re-parse with values (resume, dry-first) keeps the same secret.
+func TestSetGenerate(t *testing.T) {
+	sc, issues := Parse("set TOKEN generate:hex32\n", nil)
+	if len(issues) != 0 {
+		t.Fatal(issues)
+	}
+	if len(sc.Gens) != 1 || sc.Gens[0].Name != "TOKEN" || sc.Gens[0].Kind != "hex32" {
+		t.Fatalf("gens: %+v", sc.Gens)
+	}
+	v := sc.Vars["TOKEN"]
+	if len(v) != 64 {
+		t.Fatalf("hex32 value: %q", v)
+	}
+	if len(sc.Asks) != 0 {
+		t.Fatalf("generate must not ask: %+v", sc.Asks)
+	}
+	sc2, _ := Parse("set TOKEN generate:hex32\n", map[string]string{"var:TOKEN": v})
+	if sc2.Vars["TOKEN"] != v {
+		t.Fatalf("resume value changed: %q != %q", sc2.Vars["TOKEN"], v)
+	}
+	sc3, _ := Parse("set TOKEN \"generate:hex32\"\n", nil)
+	if len(sc3.Gens) != 0 || sc3.Vars["TOKEN"] != "generate:hex32" {
+		t.Fatalf("quoted literal: %+v %q", sc3.Gens, sc3.Vars["TOKEN"])
+	}
+	sc4, _ := Parse("set TOKEN generate:hex32 extra\n", nil)
+	if len(sc4.Gens) != 0 || sc4.Vars["TOKEN"] != "generate:hex32 extra" {
+		t.Fatalf("multi-word literal: %+v %q", sc4.Gens, sc4.Vars["TOKEN"])
+	}
+	_, iss := Parse("set TOKEN generate:foo\n", nil)
+	if len(iss) != 1 || !strings.Contains(issueKey(iss[0]), "setGenKind") {
+		t.Fatalf("unknown kind: %+v", iss)
+	}
+	sc5, _ := Parse("set X ask\nset Y plain value\n", nil)
+	if len(sc5.Asks) != 1 || sc5.Vars["Y"] != "plain value" || !sc5.Unresolved {
+		t.Fatalf("old forms: %+v", sc5)
+	}
+}
+
 func issueKey(i Issue) string {
 	var e *msgs.Err
 	if errors.As(i.Err, &e) {
