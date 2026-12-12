@@ -1077,3 +1077,7 @@
 ## 2026-12-12
 
 - `d9bcd135` Дока о set … generate:… дополнена (ветка script-set-generate): гайд «Сценарии» ru+en — абзац о генерации секретов хабом, одноразовом показе и литералах в кавычках; FEATURES×2 и страницы возможностей сайта ru+en — создаваемые хабом секреты в строке сценариев; справка команд и msgs обновлены в 1.27.0; site build; 1.27.1
+
+## 2026-12-12
+
+- `06fbd2e3` Разборка security-алертов (ветка security-alerts): CodeQL #370 (go/index-out-of-bounds, parse.go) — составные стражи param/set разбиты на последовательные early-return, каждый индекс токена доказуемо в границах (семантика прежняя, реального выхода за границы не было); CodeQL #367 (go/log-injection, plugins.go) — имена хостов из запроса санитизируются от управляющих символов в Warn и Audit каскада переименования, само переименование хранит имена как есть; Dependabot #28/#29 — react-router-dom 7.18.4 → 7.18.7 (react-router ≥ 7.18.5: prototype pollution turbo-stream и SSR DoS route-manifest), npm audit 0, dist пересобран; удалён осиротевший ассет index-I5G4ghtg.js.gz от squash-слияния #67. Проверено: build/vet/gofmt чистые, script и hub Plugin|Rename|Cascade зелёные, npm web build; 1.27.2
