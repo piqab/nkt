@@ -8,6 +8,10 @@ commits (that is [CHANGELOG.md](CHANGELOG.md)). The Russian original is
 release body after a `<!-- en -->` marker, and the hub shows the reader
 their language in "About" when a newer version appears. Newest first.
 
+## v1.26.3 — 2026-12-12
+
+- **Security update of the toolchain and dependencies.** Go 1.26.11 → 1.26.12 (net/http, httputil, mime/multipart fixes: GO-2026-7052/7051/7049/7039/7037), golang.org/x/net v0.62.0 → v0.64.0, github.com/pkg/sftp v1.13.11 → v1.13.13 (GO-2026-7077). govulncheck reports “No vulnerabilities found”; CI takes Go from go.mod, so releases are now built with the fixed toolchain. Already published releases built with go1.26.11 stay vulnerable until rebuilt — install 1.26.3.
+
 ## v1.26.2 — 2026-12-12
 
 - **The static script check no longer reports a false “host/group already exists” for parameter names.** “Check” runs without parameter values and substitutes the placeholder “1” for names; the existence check counted it as an existing host/group, so any `host ${NAME}` / `group ${NAME}` failed on an empty hub. The placeholder no longer counts as existing; references like `on ${NAME}` still pass, and real duplicates — in the hub, in repeated declarations and with values filled in at run time — are still caught.
