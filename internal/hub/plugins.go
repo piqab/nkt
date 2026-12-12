@@ -114,11 +114,22 @@ func (s *Server) cascadeHostRename(ctx context.Context, from, to, user string) [
 	if len(moved) == 0 {
 		return nil
 	}
+	// Journal sinks must not carry raw request strings: a newline in a
+	// host name could forge log entries (CodeQL go/log-injection). The
+	// rename itself keeps the raw names; only the sinks get clean copies.
+	clean := func(v string) string {
+		return strings.Map(func(r rune) rune {
+			if r < 0x20 || r == 0x7f {
+				return -1
+			}
+			return r
+		}, v)
+	}
 	if err := s.savePlugins(ctx, list); err != nil {
-		s.log.Warn("cascade host rename to plugins failed", "from", from, "to", to, "err", err)
+		s.log.Warn("cascade host rename to plugins failed", "from", clean(from), "to", clean(to), "err", err)
 		return nil
 	}
-	s.db.Audit(ctx, user, "plugin.host_renamed", to, "ok", map[string]any{"from": from, "plugins": moved})
+	s.db.Audit(ctx, user, "plugin.host_renamed", clean(to), "ok", map[string]any{"from": clean(from), "plugins": moved})
 	return moved
 }
 

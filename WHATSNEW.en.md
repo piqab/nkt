@@ -8,6 +8,10 @@ commits (that is [CHANGELOG.md](CHANGELOG.md)). The Russian original is
 release body after a `<!-- en -->` marker, and the hub shows the reader
 their language in "About" when a newer version appears. Newest first.
 
+## v1.27.2 — 2026-12-12
+
+- **Security alert triage.** CodeQL: script token bounds checks made sequential (every index provably in bounds before use), host names in the rename-cascade journal sanitized of control characters (log-injection). Dependabot: react-router-dom 7.18.4 → 7.18.7 (react-router ≥ 7.18.5 — prototype pollution and SSR DoS advisories closed). Removed an orphaned dist asset left by a squash merge.
+
 ## v1.27.1 — 2026-12-12
 
 - **Docs for `set … generate:…` completed.** The Scripts guide ru+en and the feature lists (FEATURES and the site features page) describe the new form and the one-time reveal of created secrets; the command reference and the built-in help were updated in 1.27.0.
