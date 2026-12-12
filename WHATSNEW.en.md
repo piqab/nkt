@@ -8,6 +8,10 @@ commits (that is [CHANGELOG.md](CHANGELOG.md)). The Russian original is
 release body after a `<!-- en -->` marker, and the hub shows the reader
 their language in "About" when a newer version appears. Newest first.
 
+## v1.26.2 — 2026-12-12
+
+- **The static script check no longer reports a false “host/group already exists” for parameter names.** “Check” runs without parameter values and substitutes the placeholder “1” for names; the existence check counted it as an existing host/group, so any `host ${NAME}` / `group ${NAME}` failed on an empty hub. The placeholder no longer counts as existing; references like `on ${NAME}` still pass, and real duplicates — in the hub, in repeated declarations and with values filled in at run time — are still caught.
+
 ## v1.26.1 — 2026-12-05
 
 - **Release descriptions no longer hit GitHub's limit.** The release body accumulates since the last stable tag and on a long history outgrew the API's 125000-character limit — creating the release failed with 422. The release step now drops the oldest notes sections (in both language blocks) until the body fits a 120000-character budget and appends a link to the full WHATSNEW at that tag; the newest sections and the language marker survive, so the hub keeps showing the reader their language.
