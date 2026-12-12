@@ -140,6 +140,7 @@ export default function Scripts({ me }: { me: Me }) {
   const [showVersions, setShowVersions] = useState(false)
   const [openJob, setOpenJob] = useState<Job | null>(null)
   const [askModal, setAskModal] = useState<{ result: CheckResult; dryRun: boolean } | null>(null)
+  const [genSecrets, setGenSecrets] = useState<{ name: string; value: string }[] | null>(null)
   const importRef = useRef<HTMLInputElement | null>(null)
 
   const current = useApi<ScriptRow>(selected ? `/hub/scripts/${selected}` : null)
@@ -267,11 +268,13 @@ export default function Scripts({ me }: { me: Me }) {
     setAskModal(null)
     setBusy(dryRun ? 'dry' : 'run')
     try {
-      const res = await api<{ job_id: number }>(`/hub/scripts/${selected}/run`, { method: 'POST', body: { values, dry_run: dryRun } })
+      const res = await api<{ job_id: number; generated?: { name: string; value: string }[] }>(`/hub/scripts/${selected}/run`, { method: 'POST', body: { values, dry_run: dryRun } })
       // Раздел работает в области localhost (см. App.tsx): задания хаба — по
       // обычному пути, без своей приставки.
       const job = await api<Job>(`/jobs/${res.job_id}`)
       setOpenJob(job)
+      // Hub-created secrets are revealed once, above the job log.
+      if (res.generated?.length) setGenSecrets(res.generated)
     } catch (err) {
       setNotice({ kind: 'error', text: err instanceof Error ? err.message : String(err) })
     } finally {
@@ -473,6 +476,7 @@ export default function Scripts({ me }: { me: Me }) {
       {askModal && <AskValuesModal result={askModal.result} dryRun={askModal.dryRun} onClose={() => setAskModal(null)} onStart={startRun} />}
 
       {openJob && <JobLogModal job={openJob} onClose={() => setOpenJob(null)} />}
+      {genSecrets && <GenSecretsModal items={genSecrets} onClose={() => setGenSecrets(null)} />}
       {editing && (
         <EditTextModal
           title={
@@ -643,6 +647,30 @@ function AskValuesModal({
           <Button type="primary" disabled={!ready} onClick={() => onStart(values, dryRun)}>
             {t(dryRun ? 'scripts.dryRunStart' : 'scripts.runStart')}
           </Button>
+        </div>
+      </div>
+    </Modal>
+  )
+}
+
+/** One-time reveal of hub-created secrets ("set NAME generate:KIND"):
+ * the values live only in this window and in the job ticket — never in
+ * the script text or the journal. Closing the window loses them. */
+function GenSecretsModal({ items, onClose }: { items: { name: string; value: string }[]; onClose: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <Modal title={t('scripts.genTitle')} onClose={onClose} width={640}>
+      <div className="col small" style={{ gap: '0.5rem' }}>
+        <Banner kind="warn">{t('scripts.genHint')}</Banner>
+        {items.map((g) => (
+          <div key={g.name} className="row" style={{ gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+            <strong>{g.name}</strong>
+            <code style={{ wordBreak: 'break-all' }}>{g.value}</code>
+            <CopyButton text={g.value} />
+          </div>
+        ))}
+        <div className="row" style={{ justifyContent: 'flex-end' }}>
+          <Button type="primary" onClick={onClose}>{t('common.close')}</Button>
         </div>
       </div>
     </Modal>

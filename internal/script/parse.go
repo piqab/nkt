@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/piqab/nkt/internal/deploy"
 	"github.com/piqab/nkt/internal/msgs"
 )
 
@@ -78,6 +79,10 @@ type Script struct {
 	// (host:ИМЯ), «param» (param:ИМЯ, флагами «secret»/«host»),
 	// «set ИМЯ ask» (var:ИМЯ, секрет), «token ask» у git (token:URL).
 	Asks []Ask
+	// Gens — "set NAME generate:KIND" declarations: the hub creates the
+	// value at parse time; a re-parse of a run takes it from values so
+	// resume and dry-first see the same secret.
+	Gens []GenDecl
 	// Hosts — хосты, заведённые сценарием (по имени); Groups — группы;
 	// Pipelines — конвейеры, которые сценарий сохраняет.
 	Hosts     []string
@@ -87,6 +92,12 @@ type Script struct {
 	// запуска): вместо них заглушка, и имена из параметров сверяются
 	// только при запуске.
 	Unresolved bool
+}
+
+// GenDecl — a "set NAME generate:KIND" declaration.
+type GenDecl struct {
+	Name string
+	Kind string
 }
 
 // Placeholder — имя из незаполненного параметра: проверить его нельзя.
@@ -299,6 +310,25 @@ func parseDecl(line string, sc *Script, values map[string]string) (bool, bool, e
 		} else {
 			sc.Vars[toks[1].val] = paramPlaceholder
 			sc.Unresolved = true
+		}
+		return true, true, nil
+	case toks[0].val == "set" && len(toks) == 3 && !toks[2].quoted && strings.HasPrefix(toks[2].val, "generate:"):
+		// "set NAME generate:KIND" — the hub creates the value, not the
+		// operator. Quoted and multi-word values stay literals (the old
+		// step branch); an unknown kind is an explicit refusal.
+		if !varNameRe.MatchString(toks[1].val) {
+			return false, false, msgs.Errorf("script.badSet")
+		}
+		kind := strings.TrimPrefix(toks[2].val, "generate:")
+		if _, ok := deploy.EnvGenKinds[kind]; !ok {
+			return false, false, msgs.Errorf("script.setGenKind", toks[1].val, kind)
+		}
+		name := toks[1].val
+		sc.Gens = append(sc.Gens, GenDecl{Name: name, Kind: kind})
+		if v, ok := values["var:"+name]; ok {
+			sc.Vars[name] = v
+		} else {
+			sc.Vars[name] = deploy.GenerateEnvValue(kind)
 		}
 		return true, true, nil
 	}

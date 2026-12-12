@@ -367,6 +367,23 @@ func (s *Server) handleScriptRun(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// Generated secrets ("set NAME generate:KIND"): persist the freshly
+	// created values into the ticket so a resume re-parses with the same
+	// secret; reveal them once in the response of a real run. Values the
+	// caller supplied itself (MCP run_script) are not revealed back.
+	if req.Values == nil {
+		req.Values = map[string]string{}
+	}
+	var generated []map[string]string
+	for _, g := range parsed.Gens {
+		if strings.TrimSpace(req.Values["var:"+g.Name]) != "" {
+			continue
+		}
+		req.Values["var:"+g.Name] = parsed.Vars[g.Name]
+		if !req.DryRun {
+			generated = append(generated, map[string]string{"name": g.Name, "value": parsed.Vars[g.Name]})
+		}
+	}
 	ticket := s.ScriptRunner().keep(req.Values)
 	title := msgs.Tc(r.Context(), "hub.scriptRunTitle", sc.Name)
 	steps := len(parsed.Steps)
@@ -394,5 +411,5 @@ func (s *Server) handleScriptRun(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.db.Audit(r.Context(), user, "script.run", sc.Name, "ok", map[string]any{"job_id": id, "dry_run": req.DryRun, "dry_first": req.DryFirst})
-	writeJSON(w, http.StatusOK, map[string]any{"job_id": id})
+	writeJSON(w, http.StatusOK, map[string]any{"job_id": id, "generated": generated})
 }
