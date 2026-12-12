@@ -72,7 +72,7 @@ simulated.
   machine with production access.
 - One replica: the registry is SQLite. No horizontal scaling and no
   failover pair — there is export/import.
-- Kubernetes clusters from the hub are experimental: no rollback, start
+- Kubernetes clusters from the hub: no rollback, start
   with a dry run. Three control planes work for kubeadm too — with a
   shared address (`endpoint`); on that address the hub puts a Traffic Fly
   listener, but only where the address points: your own VIP or someone
@@ -85,7 +85,7 @@ simulated.
   more than once every 10 minutes (the button has no such restraint). The
   shared address listener is not rewritten by the automation: it carries
   control planes only.
-- Scripts are experimental: no rollback, and the language deliberately
+- Scripts: no rollback, and the language deliberately
   has no arbitrary shell commands.
 - The registry mirror caches public images only.
 - The cache does not serve helm OCI repositories (`oci://…`): helm goes

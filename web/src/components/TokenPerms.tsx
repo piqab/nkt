@@ -335,6 +335,7 @@ export function McpExamples({ token, open }: { token: string; open?: boolean }) 
           children: (
             <div className="col" style={{ gap: '0.5rem' }}>
               <span className="small muted">{t('tokens.mcp.hint')}</span>
+              <Banner kind="warn">{t('tokens.mcp.securityNote')}</Banner>
               {examples.map((e) => (
                 <div key={e.key} className="col" style={{ gap: '0.2rem' }}>
                   <span className="small">{t(`tokens.mcp.${e.key}`)}</span>

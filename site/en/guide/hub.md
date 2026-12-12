@@ -46,12 +46,12 @@ Sections in the order they appear in the hub menu:
   its log.
 - **[Profiles and scripts](/en/guide/profiles)** — a host's desired state
   in YAML with a plan and apply, drift as findings;
-  [scripts](/en/guide/hub-scripts) (experimental) — a line-based
+  [scripts](/en/guide/hub-scripts) — a line-based
   deployment language with a dry run, help and a diagram.
 - **[Clusters](/en/guide/hub-clusters)** — Kubernetes on machines of one
   or several hosts, with WireGuard, Cilium, manifests and Helm into
   several clusters at once.
-- **[Deployments](/en/guide/hub-deploy)** (experimental) — applications
+- **[Deployments](/en/guide/hub-deploy)** — applications
   from Git to clusters and hosts on a button, webhook, polling or a new
   image tag; compose stacks with sites and HTTPS, a dry run,
   [CI/CD examples](/en/guide/cicd-examples); [nkt-edge](/en/guide/edge) —

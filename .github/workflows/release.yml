@@ -397,6 +397,13 @@ jobs:
           else
             echo "в WHATSNEW.en.md нет раздела для $notes_tag — описание только по-русски"
           fi
+          # GitHub rejects release bodies over 125000 characters (422).
+          # The body accumulates since the last stable tag, so on a long
+          # history it outgrows the limit: drop whole oldest sections per
+          # language block and point at the full WHATSNEW of this tag.
+          # The link uses the pushed ref name: for a beta push the stable
+          # notes_tag may not exist as a tag yet.
+          python3 scripts/fit-release-notes.py notes.md "$GITHUB_REF_NAME" 120000
           cat notes.md
       - name: Создать GitHub Release
         env:

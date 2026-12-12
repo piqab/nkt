@@ -115,26 +115,13 @@
     "updateAllHostsHint": "The hub restarts, the page reloads and opens the “Update all” window listing the hosts that will be updated.",
     "restartStuck": "The hub has not answered with the new version within 3 minutes. Reload the page: if the version in About is still the old one, the install did not go through — check the service log on the hub machine (journalctl -u netknownsthat-hub and the transient run-… units).",
     "expTitle": "Experimental features",
-    "expHint": "What is on at the hub. “Map” and “Clusters” only hide: the features keep working — created clusters live, jobs run, the API answers. “Assistant” and “MCP” turn off for real. The setting is shared by the whole hub.",
+    "expHint": "What is on at the hub. Experimental features stay hidden until enabled; the setting is shared by the whole hub.",
     "expOn": "on",
     "expOff": "off",
     "expHistory": "History",
     "expRestore": "restore",
-    "exp": {
-      "map": "Hosts map",
-      "clusters": "Kubernetes clusters",
-      "assistant": "Hub assistant",
-      "mcp": "MCP for AI agents"
-    },
-    "expDesc": {
-      "map": "The \"Map\" switch above the host list: Traffic Fly and deployment links, moving containers by dragging.",
-      "clusters": "The \"Clusters\" card in the host list, \"New cluster\" on a host's row and the \"Clusters\" menu item.",
-      "assistant": "The “Assistant” menu item: a conversation with the model about the fleet, read only, changes as a script. Off — the section is hidden and doesn’t answer.",
-      "mcp": "POST /api/mcp and the nkt mcp bridge for Claude Code, Cursor and other agents with an API token. Off — MCP answers 403 to any token."
-    },
     "aptCacheEnabled": "Use the hub package cache",
-    "aptCacheEnabledHint": "The hub serves apt packages from its cache to hosts marked \"packages via the hub\" — through the tunnel, no internet on the host. Off — an apt proxy job removes it from those hosts; the marks stay and work again once turned on.",
-    "expMcpWarn": "An agent with an admin token runs actions right away, without confirmation. Give agents you don’t trust with actions a read token or a token limited to some hosts."
+    "aptCacheEnabledHint": "The hub serves apt packages from its cache to hosts marked \"packages via the hub\" — through the tunnel, no internet on the host. Off — an apt proxy job removes it from those hosts; the marks stay and work again once turned on."
   },
   "login": {
     "subtitle": "Network resource map, config auditing, and host service management.",
@@ -2508,7 +2495,7 @@
   "scripts": {
     "title": "Scripts",
     "hint": "A script is a list of actions in a language of a few commands: create a group and hosts, install nkt, packages, Docker, a stack, machines. The hub runs it top to bottom with the same calls the UI buttons make, and stops at the first error. “Check” parses the text without changing anything.",
-    "experimental": "Experimental feature: a script does exactly what it says on the hosts, with no undo. Use with care — “Check” and “Dry run” first, run on test machines, review the job log.",
+    "safetyNote": "No undo: a script does exactly what it says on the hosts. Use with care — “Check” and “Dry run” first, run on test machines, review the job log.",
     "listTitle": "Scripts",
     "listSubtitle": "total: {{count}}",
     "empty": "No scripts yet.",
@@ -2779,7 +2766,7 @@
     "ciliumValuesTitle": "Cilium Helm values",
     "ciliumValuesHint": "YAML is passed to cilium install via --values. Default: cni.binPath=/usr/lib/cni (fixes ContainerCreating pods on Debian/Ubuntu).",
     "portsHint": "host ports → 6443 / 80 / 443 on the control plane; 0 — do not forward",
-    "experimental": "Experimental feature: the cluster is created as real machines with Kubernetes installed on them, there is no undo. “Dry run” first, try it on test hosts, review the job log.",
+    "safetyNote": "No undo: the cluster is created as real machines with Kubernetes installed on them. “Dry run” first, try it on test hosts, review the job log.",
     "pageHint": "Kubernetes clusters on hosts' machines and on the hosts themselves. A single host — “new cluster” in the host list; here — placement across several hosts with a network between them.",
     "newMulti": "New cluster",
     "newMultiTitle": "New Kubernetes cluster across several hosts",
@@ -3856,7 +3843,7 @@
     "removeOrphansWarn": "The stack on {{hosts}} stays without a pipeline — nothing will manage it any more.",
     "unhostStart": "Only remove from selected ({{count}})",
     "unhostHint": "The pipeline stays and runs on the other hosts; the selected hosts leave its description (hosts:) and the stack is removed from them.",
-    "experimental": "Experimental feature: a deployment changes stacks on hosts — starts, replaces and removes them, and removes the old stack when the host or the stack name changes. Run the “Dry run” first, try it on test hosts, check the job log.",
+    "safetyNote": "A deployment changes stacks on hosts — starts, replaces and removes them, and removes the old stack when the host or the stack name changes; there is no undo. Run the “Dry run” first, try it on test hosts, check the job log.",
     "envSavedRedeploy": ".env is saved on the hub. It reaches the hosts with the next deployment — press “Deploy”: the webhook and repository polling do not react to a .env change. Containers will be recreated to pick up the new values.",
     "envPh": {
       "dbPassword": "database password",
@@ -4491,7 +4478,8 @@
     "releaseConfirm": "Release “{{name}}” in the token's usage? The stack or machine itself is not touched — its place simply stops counting.",
     "mcp": {
       "title": "MCP examples",
-      "hint": "An agent (Claude Code, Claude Desktop, Cursor) sees the hub as tools — only those the token is allowed. MCP is turned on in “Experimental features”.",
+      "hint": "An agent (Claude Code, Claude Desktop, Cursor) sees the hub as tools — only those the token is allowed.",
+      "securityNote": "An agent with an admin token runs actions right away, without confirmation. Give agents you don’t trust with actions a read token or a token limited to some hosts.",
       "check": "Check: which tools the token sees",
       "call": "Call a tool",
       "claudeCode": "Claude Code",
@@ -5569,7 +5557,6 @@
     "revealOnce": "Shown once: copy it now — neither the hub nor the plugin will show it again.",
     "agents": "For agents",
     "agentsTitle": "{{name}}: for AI agents and scripts",
-    "agentsMcpOff": "MCP is off: agents won't see these tools until you turn on About → Experimental features → MCP for AI agents.",
     "agentsHint": "This is how an agent sees the plugin's tools through the hub's MCP (POST /api/mcp, the “MCP for AI agents” guide). Reading — any token; changes — an admin token or a by-permission one with the {{action}} action. There's no need to connect the plugin to the agent separately.",
     "agentsTool": "Tool",
     "agentsWhat": "What it does",

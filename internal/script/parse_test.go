@@ -138,6 +138,57 @@ func TestCheckRefs(t *testing.T) {
 	}
 }
 
+// A host or group named by a parameter passes the static check without
+// values: the placeholder is not an existing name. References to the
+// placeholder still pass as known, and real duplicates — in the hub or
+// resolved at run time — are still caught.
+func TestCheckPlaceholderNames(t *testing.T) {
+	has := func(got []Issue, key string) bool {
+		for _, i := range got {
+			if strings.Contains(issueKey(i), key) {
+				return true
+			}
+		}
+		return false
+	}
+	hostSrc := "param HOST \"name\" host\nhost ${HOST} 10.0.0.5 user root password ask\n"
+	sc, issues := Parse(hostSrc, nil)
+	if len(issues) != 0 {
+		t.Fatal(issues)
+	}
+	if got := Check(sc, Refs{}); len(got) != 0 {
+		t.Errorf("placeholder host on empty hub: %+v", got)
+	}
+	sc2, _ := Parse("param G \"group\"\ngroup ${G}\n", nil)
+	if got := Check(sc2, Refs{}); len(got) != 0 {
+		t.Errorf("placeholder group on empty hub: %+v", got)
+	}
+	// A reference to the placeholder is still "known" without a declaration.
+	sc3, _ := Parse("param HOST \"name\" host\non ${HOST} packages install htop\n", nil)
+	if got := Check(sc3, Refs{}); len(got) != 0 {
+		t.Errorf("placeholder reference: %+v", got)
+	}
+	refs := Refs{Hosts: map[string]bool{"web1": true}, Groups: map[string]bool{"ci": true}}
+	sc4, _ := Parse("host web1 10.0.0.5 user root password ask\n", nil)
+	if got := Check(sc4, refs); !has(got, "hostExists") {
+		t.Errorf("real duplicate host: %+v", got)
+	}
+	sc5, _ := Parse("group ci\n", nil)
+	if got := Check(sc5, refs); !has(got, "groupExists") {
+		t.Errorf("real duplicate group: %+v", got)
+	}
+	// With values filled in the placeholder is gone: duplicates return.
+	sc6, _ := Parse(hostSrc, map[string]string{"param:HOST": "web1"})
+	if got := Check(sc6, refs); !has(got, "hostExists") {
+		t.Errorf("resolved duplicate host: %+v", got)
+	}
+	// Two declarations of one parameter name are a duplicate too.
+	sc7, _ := Parse(hostSrc+"host ${HOST} 10.0.0.6 user root password ask\n", nil)
+	if got := Check(sc7, Refs{}); !has(got, "hostExists") {
+		t.Errorf("double placeholder declaration: %+v", got)
+	}
+}
+
 func issueKey(i Issue) string {
 	var e *msgs.Err
 	if errors.As(i.Err, &e) {

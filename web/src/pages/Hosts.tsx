@@ -440,9 +440,6 @@ export default function Hosts({
   const { data: hosts, error, loading, reload } = useApi<HubHost[]>('/hub/hosts', 30_000)
   // Перенос контейнеров на карте — администратору.
   const meInfo = useApi<Me>('/auth/me')
-  // Экспериментальное («О системе»): карта и кластеры — только если включены.
-  const showMap = !!meInfo.data?.experimental?.map
-  const showClusters = !!meInfo.data?.experimental?.clusters
   // Кэш пакетов хаба выключен в «О системе» — его значков и переключателя нет.
   const aptCacheOn = !!useApi<{ enabled?: boolean }>('/hub/aptcache', 60_000).data?.enabled
   // Карта вместо списка — выключена по умолчанию, выбор помнится.
@@ -1220,7 +1217,7 @@ export default function Hosts({
         {h.status === 'online' && !h.parent_id && (
           <span className="vm-action">
             <RowAction action="create" label={t('hosts.newVM')} disabled={busy} onClick={() => setProvisionOn(h)} />
-            {showClusters && <RowAction icon={<ClusterOutlined />} label={t('clusters.new')} disabled={busy} onClick={() => setClusterOn(h)} />}
+            <RowAction icon={<ClusterOutlined />} label={t('clusters.new')} disabled={busy} onClick={() => setClusterOn(h)} />
             <RowAction icon={<ApiOutlined />} label={t('portPool.button')} disabled={busy} onClick={() => setPortPoolOn(h)} />
           </span>
         )}
@@ -1764,16 +1761,14 @@ export default function Hosts({
             />
             {/* Карта — справа в той же строке; в узком окне уходит влево
                 вместе с переносом кнопок. */}
-            {showMap && (
-              <span className="row small" style={{ gap: '0.35rem', alignItems: 'center', marginLeft: 'auto', cursor: 'pointer', whiteSpace: 'nowrap', flex: '0 0 auto' }} onClick={() => setMapOn(!mapOn)}>
-                <Switch size="small" checked={mapOn} />
-                {t('hostsMap.toggle')}
-              </span>
-            )}
+            <span className="row small" style={{ gap: '0.35rem', alignItems: 'center', marginLeft: 'auto', cursor: 'pointer', whiteSpace: 'nowrap', flex: '0 0 auto' }} onClick={() => setMapOn(!mapOn)}>
+              <Switch size="small" checked={mapOn} />
+              {t('hostsMap.toggle')}
+            </span>
           </div>
         }
       >
-        {mapOn && showMap && hosts?.length ? (
+        {mapOn && hosts?.length ? (
           <HostsMap
             hosts={hosts}
             onOpenHost={(h) => onSelect({ id: h.id, name: h.name })}
@@ -1907,7 +1902,7 @@ export default function Hosts({
         )}
       </Card>
 
-      {showClusters && <ClustersCard onOpenJob={(id) => void openHubJob(id)} onChanged={() => reload()} />}
+      <ClustersCard onOpenJob={(id) => void openHubJob(id)} onChanged={() => reload()} />
 
       {addingDevice && (
         <PluginHostAddModal

@@ -70,10 +70,6 @@ func (s *Server) assistantObjects(ctx context.Context) []assistantObject {
 
 // handleAssistantObjects — GET /hub/assistant/objects.
 func (s *Server) handleAssistantObjects(w http.ResponseWriter, r *http.Request) {
-	if !s.experimental(r.Context()).Assistant {
-		writeErr(w, r, http.StatusForbidden, msgs.Errorf("ai.assistantDisabled"))
-		return
-	}
 	writeJSON(w, http.StatusOK, map[string]any{"objects": s.assistantObjects(r.Context())})
 }
 

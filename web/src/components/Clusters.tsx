@@ -327,7 +327,7 @@ export function NewClusterModal({
     <Modal title={<NamedTitle text={t('clusters.newTitle', { host: NAME_MARK })} name={host.name} icon={<OsIcon os={host.os_info} />} />} onClose={onClose} width={760}>
       {stage === 'steps' && stepsPreview ? (
         <>
-          <Banner kind="warn">{t('clusters.experimental')}</Banner>
+          <Banner kind="warn">{t('clusters.safetyNote')}</Banner>
           <p className="small muted">{t('clusters.steps.about')}</p>
           <ErrorNote error={error} />
           <StepsChecklist steps={stepsPreview} sel={stepsSel} onToggle={(id, v) => setStepsSel({ ...stepsSel, [id]: v })} />
@@ -348,7 +348,7 @@ export function NewClusterModal({
         </>
       ) : (
         <>
-      <Banner kind="warn">{t('clusters.experimental')}</Banner>
+      <Banner kind="warn">{t('clusters.safetyNote')}</Banner>
       <p className="small muted">{t('clusters.newBody')}</p>
       <ErrorNote error={error} />
       <ErrorNote error={images.error} />

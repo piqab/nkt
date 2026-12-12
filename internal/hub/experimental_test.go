@@ -3,25 +3,24 @@ package hub
 import (
 	"context"
 	"testing"
-
-	"github.com/piqab/nkt/internal/store"
 )
 
-// По умолчанию всё скрыто; кластеры — показаны, если уже заведены.
+// The flag list is empty: every shipped feature is stable, the card in
+// "About" stays hidden. The mechanism is kept for future features, and
+// old saved values with retired fields must be ignored, not break the
+// read.
 func TestExperimentalDefaults(t *testing.T) {
-	srv, db, _ := localFixtureHub(t)
+	srv, _, _ := localFixtureHub(t)
 	ctx := context.Background()
-	if e := srv.experimental(ctx); e.Map || e.Clusters {
+	if e := srv.experimental(ctx); e != (Experimental{}) {
 		t.Fatalf("defaults: %+v", e)
 	}
-	if _, err := db.CreateCluster(ctx, store.Cluster{Name: "k1"}); err != nil {
-		t.Skipf("cluster fixture: %v", err)
+	_ = srv.db.KVSet(ctx, experimentalKey, `{"map":true,"clusters":false,"assistant":true,"mcp":true}`)
+	if e := srv.experimental(ctx); e != (Experimental{}) {
+		t.Fatalf("retired fields must be ignored: %+v", e)
 	}
-	if e := srv.experimental(ctx); !e.Clusters || e.Map {
-		t.Fatalf("with a cluster: %+v", e)
-	}
-	_ = db.KVSet(ctx, experimentalKey, `{"map":true,"clusters":false}`)
-	if e := srv.experimental(ctx); !e.Map || e.Clusters {
-		t.Fatalf("saved: %+v", e)
+	st := srv.experimentalState(ctx)
+	if v, ok := st["value"].(Experimental); !ok || v != (Experimental{}) {
+		t.Fatalf("state value: %+v", st["value"])
 	}
 }

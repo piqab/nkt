@@ -186,30 +186,17 @@ A standalone host without a hub shows the default menu. API: `GET` and
 
 ## Experimental features
 
-![Experimental features](/screens/en/hub-experimental.png)
+Every hub feature is stable now: the hosts map, Kubernetes clusters, the
+[assistant](/en/guide/hub-assistant) and [MCP](/en/guide/hub-mcp) are
+available without any toggles (the assistant is for admins, MCP works by
+the API token's rights).
 
-The **Experimental features** card in "About" sets which experimental
-parts the hub interface shows (hidden by default):
-
-- **Hosts map** — the "Map" switch above the host list (Traffic Fly and
-  deployment links, moving containers by dragging);
-- **Kubernetes clusters** — the "Clusters" card in the host list, "New
-  cluster" on a host's row and the "Clusters" menu item;
-- **Hub assistant** — the ["Assistant"](/en/guide/hub-assistant) menu item;
-- **MCP for AI agents** — [MCP](/en/guide/hub-mcp) with an API token and
-  the `nkt mcp` bridge. Turning it on, the window warns: an agent with an
-  admin token runs actions without confirmation.
-
-"Map" and "Clusters" **only hide the interface**: created clusters live
-on, their jobs run, the API answers, deployments to clusters work.
-"Assistant" and "MCP" turn off **for real**: when off they answer 403
-with a hint where to turn them on — to the interface and to any API
-token. If the hub
-already has clusters and the setting was never touched, "Clusters" is
-shown. An admin edits it with "Edit": a window with the "now → after"
-difference and history ("restore"); the setting is shared by the hub and
-travels in its export. API: `GET` and `PUT /api/hub/experimental` with
-`{"map": true, "clusters": false, "assistant": false, "mcp": false}`.
+The **Experimental features** card in "About" will appear when the hub
+has experimental features again: it hides them from the interface until
+an admin enables them. The mechanism is unchanged: the setting is
+hub-wide, edited in a window with the "now → after" difference and
+history ("restore"), and travels in the export. API: `GET` and
+`PUT /api/hub/experimental`.
 
 ## Installing nkt on hosts
 

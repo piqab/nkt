@@ -609,7 +609,7 @@ interface AgentTool {
  * «Скачать JSON» — тот же формат, что tools/list. */
 function AgentsModal({ plugin, onClose }: { plugin: PluginInfo; onClose: () => void }) {
   const { t } = useTranslation()
-  const st = useApi<{ title: string; version: string; mcp_enabled: boolean; tools: AgentTool[]; commands: { word: string; usage: string; summary?: string; example?: string }[] }>(
+  const st = useApi<{ title: string; version: string; tools: AgentTool[]; commands: { word: string; usage: string; summary?: string; example?: string }[] }>(
     `/hub/plugins/${plugin.name}/agents`,
   )
   const d = st.data
@@ -627,7 +627,6 @@ function AgentsModal({ plugin, onClose }: { plugin: PluginInfo; onClose: () => v
     <Modal title={t('plugins.agentsTitle', { name: plugin.title || plugin.name })} onClose={onClose} width={1000}>
       <div className="col small" style={{ gap: '0.6rem' }}>
         {st.error && <Banner kind="error">{st.error}</Banner>}
-        {d && !d.mcp_enabled && <Banner kind="warn">{t('plugins.agentsMcpOff')}</Banner>}
         <span className="muted">{t('plugins.agentsHint', { action: `plugin.${plugin.name}` })}</span>
         {d && d.tools.length > 0 && (
           <div className="table-wrap">

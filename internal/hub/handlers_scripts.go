@@ -312,7 +312,7 @@ func (s *Server) handleScriptHelp(w http.ResponseWriter, r *http.Request) {
 		examples = append(examples, exampleJSON{Title: msgs.T(lang, e.Title), Summary: msgs.T(lang, e.Summary), Content: script.Localize(e.Content, en)})
 	}
 	rules := []string{}
-	for _, k := range []string{"script.doc.rule.line", "script.doc.rule.comment", "script.doc.rule.quote", "script.doc.rule.var", "script.doc.rule.block", "script.doc.rule.hosts", "script.doc.rule.secrets", "script.doc.rule.multi", "script.doc.rule.run", "script.doc.rule.dry", "script.doc.rule.noShell", "script.doc.rule.experimental"} {
+	for _, k := range []string{"script.doc.rule.line", "script.doc.rule.comment", "script.doc.rule.quote", "script.doc.rule.var", "script.doc.rule.block", "script.doc.rule.hosts", "script.doc.rule.secrets", "script.doc.rule.multi", "script.doc.rule.run", "script.doc.rule.dry", "script.doc.rule.noShell", "script.doc.rule.noRollback"} {
 		rules = append(rules, msgs.T(lang, k))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"commands": out, "intro": msgs.T(lang, "script.doc.intro"), "rules": rules, "examples": examples})

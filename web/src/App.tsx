@@ -610,12 +610,11 @@ function Shell({
         ),
       },
       { key: 'profiles', icon: <ProfileOutlined />, label: t('nav.profiles') },
-      // Кластеры — экспериментальное: пункт меню только по галочке в «О системе».
-      ...(me.experimental?.clusters ? [{ key: 'clusters', icon: <ClusterOutlined />, label: t('nav.clusters') }] : []),
+      { key: 'clusters', icon: <ClusterOutlined />, label: t('nav.clusters') },
       { key: 'deploy', icon: <RocketOutlined />, label: t('nav.deploy') },
       { key: 'fly', icon: <ApiOutlined />, label: 'Traffic Fly' },
-      // Ассистент — администратору: он открывает разделы хостов через хаб.
-      ...(me.is_admin && me.experimental?.assistant ? [{ key: 'assistant', icon: <RobotOutlined />, label: t('nav.assistant') }] : []),
+      // Assistant — admin only: it opens host sections through the hub.
+      ...(me.is_admin ? [{ key: 'assistant', icon: <RobotOutlined />, label: t('nav.assistant') }] : []),
       // Плагины — только когда подключён хоть один («О системе» → «Плагины»).
       ...((hubPlugins.data?.plugins?.length ?? 0) > 0 ? [{ key: 'plugins', icon: <AppstoreAddOutlined />, label: t('plugins.title') }] : []),
       {

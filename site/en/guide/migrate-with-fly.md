@@ -18,8 +18,7 @@ plan window shows in advance how much data will travel.
 
 ## 0. What you need first
 
-- **A hub with the "Hosts map".** The map is an experimental feature:
-  "About" → "Experimental features" → "Edit" → "Hosts map".
+- **A hub with the "Hosts map".** The "Map" switch sits above the host list.
 - **Two hosts in the hub**, both online, nkt 1.13.62 or newer on both (on
   Ubuntu 26.04 older versions cannot bring up the Traffic Fly tunnel, see
   [nkt-edge](/en/guide/edge)). Docker is installed on the new host. The

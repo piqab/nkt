@@ -66,12 +66,6 @@ func TestAssistantObjectsAndFavorites(t *testing.T) {
 		return nil
 	}
 	admin, ops := login("admin", "admin-password-1234"), login("ops", "other-password-1234")
-	if rec := do("GET", "/api/hub/assistant/objects", "", admin); rec.Code != http.StatusForbidden {
-		t.Fatalf("assistant off: %d", rec.Code)
-	}
-	if rec := do("PUT", "/api/hub/experimental", `{"map":false,"clusters":false,"assistant":true,"mcp":false}`, admin); rec.Code != 200 {
-		t.Fatalf("turn on: %d %s", rec.Code, rec.Body)
-	}
 	rec := do("GET", "/api/hub/assistant/objects", "", admin)
 	var objs struct {
 		Objects []assistantObject `json:"objects"`

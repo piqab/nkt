@@ -58,9 +58,6 @@ func TestTokenSelfUsage(t *testing.T) {
 		t.Fatalf("session: %d", rec.Code)
 	}
 	// MCP: инструмент есть и у токена по правам, и у токена чтения.
-	if rec := do("PUT", "/api/hub/experimental", `{"map":false,"clusters":false,"assistant":false,"mcp":true}`, session); rec.Code != 200 {
-		t.Fatalf("mcp on: %d", rec.Code)
-	}
 	rec = do("POST", "/api/hub/tokens", `{"name":"reader","role":"read"}`, session)
 	var rd struct {
 		Token string `json:"token"`

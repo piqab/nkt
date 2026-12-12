@@ -26,15 +26,14 @@ client ─https─▶ Traffic Fly gateway ─WireGuard─▶ host 1 ─▶ cp-1:
    target checks)      Ingress (Cilium · Traefik) ─▶ whoami pod (any node)
 ```
 
-::: warning Experimental feature
+::: warning No rollback
 The cluster is built from real machines and has no rollback. Try it on test
 hosts first; "Dry run" before creating, the job log after.
 :::
 
 ## 0. What you need first
 
-- **A hub** with "Kubernetes clusters" turned on: "About" → "Experimental
-  features" → "Edit" → "Kubernetes clusters".
+- **A hub** — the "Clusters" section is available right away.
 - **Two virtualization hosts** (KVM and libvirtd) in the hub, nkt 1.13.62 or
   newer on both. Room for the machines (default size — 2 CPU, 4096 MB,
   30 GB per machine):

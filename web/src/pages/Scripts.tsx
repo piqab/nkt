@@ -301,7 +301,7 @@ export default function Scripts({ me }: { me: Me }) {
       </div>
 
       <ErrorNote error={list.error} />
-      <Banner kind="warn">{t('scripts.experimental')}</Banner>
+      <Banner kind="warn">{t('scripts.safetyNote')}</Banner>
       {notice && (
         <Banner kind={notice.kind} onClose={() => setNotice(null)}>
           {msg(notice.text)}

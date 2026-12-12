@@ -75,6 +75,12 @@ func Check(sc Script, refs Refs) []Issue {
 		issues = append(issues, Issue{Line: line, Err: msgs.Errorf(key, args...)})
 	}
 	known := func(m map[string]bool, k string) bool { return (m != nil && m[k]) || sc.Placeholder(k) }
+	// exists — "already present in the hub", the opposite direction from
+	// known: a parameter placeholder must NOT count here. The real name
+	// is only known at run time, so a host or group named by a parameter
+	// has to pass the static check on an empty hub; known would report
+	// it as existing and fail the declaration with hostExists/groupExists.
+	exists := func(m map[string]bool, k string) bool { return m != nil && m[k] }
 	hosts := map[string]bool{}
 	groups := map[string]bool{}
 	pipelines := map[string]bool{}
@@ -111,7 +117,7 @@ func Check(sc Script, refs Refs) []Issue {
 				}
 			}
 		case KindGroup:
-			if known(refs.Groups, s.Name) || groups[s.Name] {
+			if exists(refs.Groups, s.Name) || groups[s.Name] {
 				fail(s.Line, "script.groupExists", s.Name)
 			}
 			groups[s.Name] = true
@@ -119,7 +125,7 @@ func Check(sc Script, refs Refs) []Issue {
 				fail(s.Line, "script.unknownProfile", p)
 			}
 		case KindHost:
-			if known(refs.Hosts, s.Name) || hosts[s.Name] {
+			if exists(refs.Hosts, s.Name) || hosts[s.Name] {
 				fail(s.Line, "script.hostExists", s.Name)
 			}
 			hosts[s.Name] = true
